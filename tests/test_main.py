@@ -1,4 +1,5 @@
-import base64, pytest, main
+import base64, pytest
+from python_rekor_monitor_mr6610 import main
 import json, sys
 from unittest.mock import MagicMock
 

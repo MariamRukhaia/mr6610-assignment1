@@ -1,7 +1,7 @@
 import base64
 import hashlib
 import pytest
-from merkle_proof import (DefaultHasher, RootMismatchError,
+from python_rekor_monitor_mr6610.merkle_proof import (DefaultHasher, RootMismatchError,
                             compute_leaf_hash, verify_consistency, verify_inclusion, verify_match)
 
 def _leaf(d):

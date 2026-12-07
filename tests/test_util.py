@@ -3,7 +3,7 @@ from cryptography import x509
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec
 from cryptography.x509.oid import NameOID
-from util import extract_public_key, verify_artifact_signature
+from python_rekor_monitor_mr6610.util import extract_public_key, verify_artifact_signature
 
 
 def make_cert_and_key():
