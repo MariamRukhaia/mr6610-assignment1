@@ -11,7 +11,10 @@ from python_rekor_monitor_mr6610.merkle_proof import (
     verify_consistency,
     verify_inclusion,
 )
-from python_rekor_monitor_mr6610.util import extract_public_key, verify_artifact_signature
+from python_rekor_monitor_mr6610.util import (
+    extract_public_key,
+    verify_artifact_signature,
+)
 
 URL = "https://rekor.sigstore.dev/api/v1"
 

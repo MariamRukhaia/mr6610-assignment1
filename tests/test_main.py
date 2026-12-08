@@ -1,7 +1,11 @@
-import base64, pytest
-from python_rekor_monitor_mr6610 import main
-import json, sys
+import base64
+import json
+import sys
 from unittest.mock import MagicMock
+
+import pytest
+
+from python_rekor_monitor_mr6610 import main
 
 
 def test_get_verification_proof_invalid_index():
@@ -26,8 +30,20 @@ def test_cli_debug_flag(monkeypatch, capsys):
 def test_cli_consistency_full_path(monkeypatch):
     cons = MagicMock()
     monkeypatch.setattr(main, "consistency", cons)
-    monkeypatch.setattr(sys, "argv", ["main.py", "--consistency", "--tree-id", "1",
-                                      "--tree-size", "10", "--root-hash", "ab"])
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        [
+            "main.py",
+            "--consistency",
+            "--tree-id",
+            "1",
+            "--tree-size",
+            "10",
+            "--root-hash",
+            "ab",
+        ],
+    )
     main.main()
     cons.assert_called_once()
 
@@ -39,7 +55,9 @@ def test_cli_consistency_missing_tree_size(monkeypatch, capsys):
 
 
 def test_cli_consistency_missing_root_hash(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["main.py", "--consistency", "--tree-id", "1", "--tree-size", "10"])
+    monkeypatch.setattr(
+        sys, "argv", ["main.py", "--consistency", "--tree-id", "1", "--tree-size", "10"]
+    )
     main.main()
     assert "root hash" in capsys.readouterr().out
 
@@ -51,7 +69,13 @@ def fake_response(payload):
     return resp
 
 
-SAMPLE_CHECKPOINT = {"inactiveShards": [], "rootHash": "ab" * 32, "signedTreeHead": "sth", "treeID": "1193050959916656506", "treeSize": 2000}
+SAMPLE_CHECKPOINT = {
+    "inactiveShards": [],
+    "rootHash": "ab" * 32,
+    "signedTreeHead": "sth",
+    "treeID": "1193050959916656506",
+    "treeSize": 2000,
+}
 
 
 def test_get_log_entry_rejects_negative_index():
@@ -76,20 +100,26 @@ def test_inclusion_rejects_missing_artifact(tmp_path):
 
 def test_get_log_entry_returns_json(monkeypatch):
     payload = {"uuid123": {"body": "e30="}}
-    monkeypatch.setattr(main.requests, "get", MagicMock(return_value=fake_response(payload)))
+    monkeypatch.setattr(
+        main.requests, "get", MagicMock(return_value=fake_response(payload))
+    )
     assert main.get_log_entry(5) == payload
 
 
 def test_get_verification_proof_returns_inclusion_proof(monkeypatch):
     proof = {"logIndex": 5, "treeSize": 10, "hashes": [], "rootHash": "00"}
     payload = {"uuid123": {"verification": {"inclusionProof": proof}}}
-    monkeypatch.setattr(main.requests, "get", MagicMock(return_value=fake_response(payload)))
+    monkeypatch.setattr(
+        main.requests, "get", MagicMock(return_value=fake_response(payload))
+    )
     assert main.get_verification_proof(5) == proof
 
 
 def test_get_latest_checkpoint_debug_writes_file(monkeypatch, tmp_path):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(main.requests, "get", MagicMock(return_value=fake_response(SAMPLE_CHECKPOINT)))
+    monkeypatch.setattr(
+        main.requests, "get", MagicMock(return_value=fake_response(SAMPLE_CHECKPOINT))
+    )
     result = main.get_latest_checkpoint(debug=True)
     assert result == SAMPLE_CHECKPOINT
     saved = json.loads((tmp_path / "checkpoint.json").read_text())
@@ -100,14 +130,29 @@ def test_inclusion_success(monkeypatch, tmp_path, capsys):
     artifact = tmp_path / "artifact.md"
     artifact.write_text("hello")
 
-    body = {"spec": {"signature": {"content": base64.b64encode(b"sig").decode(),
-                                    "publicKey": {"content": base64.b64encode(b"cert").decode()}}}}
-    
+    body = {
+        "spec": {
+            "signature": {
+                "content": base64.b64encode(b"sig").decode(),
+                "publicKey": {"content": base64.b64encode(b"cert").decode()},
+            }
+        }
+    }
+
     encoded_body = base64.b64encode(json.dumps(body).encode()).decode()
-    entry = {"uuid123": {"body": encoded_body, "verification": {"inclusionProof": {"logIndex": 1,
-                                                                                    "treeSize": 2,
-                                                                                    "hashes": ["00" * 32],
-                                                                                    "rootHash": "11" * 32}}}}
+    entry = {
+        "uuid123": {
+            "body": encoded_body,
+            "verification": {
+                "inclusionProof": {
+                    "logIndex": 1,
+                    "treeSize": 2,
+                    "hashes": ["00" * 32],
+                    "rootHash": "11" * 32,
+                }
+            },
+        }
+    }
 
     monkeypatch.setattr(main, "get_log_entry", MagicMock(return_value=entry))
     monkeypatch.setattr(main, "extract_public_key", MagicMock(return_value=b"pem"))
@@ -125,7 +170,9 @@ def test_inclusion_success(monkeypatch, tmp_path, capsys):
 
 def test_consistency_success(monkeypatch, capsys):
     proof_payload = {"hashes": ["aa" * 32]}
-    get = MagicMock(side_effect=[fake_response(SAMPLE_CHECKPOINT), fake_response(proof_payload)])
+    get = MagicMock(
+        side_effect=[fake_response(SAMPLE_CHECKPOINT), fake_response(proof_payload)]
+    )
     monkeypatch.setattr(main.requests, "get", get)
     verify_cons = MagicMock()
     monkeypatch.setattr(main, "verify_consistency", verify_cons)
@@ -135,10 +182,12 @@ def test_consistency_success(monkeypatch, capsys):
 
     verify_cons.assert_called_once()
     assert "Consistency verification successful" in capsys.readouterr().out
-    
+
 
 def test_cli_checkpoint_prints_json(monkeypatch, capsys):
-    monkeypatch.setattr(main, "get_latest_checkpoint", MagicMock(return_value=SAMPLE_CHECKPOINT))
+    monkeypatch.setattr(
+        main, "get_latest_checkpoint", MagicMock(return_value=SAMPLE_CHECKPOINT)
+    )
     monkeypatch.setattr(sys, "argv", ["main.py", "-c"])
     main.main()
     out = json.loads(capsys.readouterr().out)

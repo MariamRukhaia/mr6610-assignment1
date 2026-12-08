@@ -1,15 +1,24 @@
 import base64
 import hashlib
+
 import pytest
-from python_rekor_monitor_mr6610.merkle_proof import (DefaultHasher, RootMismatchError,
-                            compute_leaf_hash, verify_consistency, verify_inclusion, verify_match)
+
+from python_rekor_monitor_mr6610.merkle_proof import (
+    DefaultHasher,
+    RootMismatchError,
+    compute_leaf_hash,
+    verify_consistency,
+    verify_inclusion,
+    verify_match,
+)
+
 
 def _leaf(d):
     return hashlib.sha256(b"\x00" + d).digest()
 
 
-def _node(l, r):
-    return hashlib.sha256(b"\x01" + l + r).digest()
+def _node(left, right):
+    return hashlib.sha256(b"\x01" + left + right).digest()
 
 
 h0, h1, h2, h3 = (_leaf(x) for x in (b"a", b"b", b"c", b"d"))
