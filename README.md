@@ -1,5 +1,10 @@
 # Rekor Transparency Log Verifier
 
+[![CI Pipeline](https://github.com/MariamRukhaia/mr6610-assignment1/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/MariamRukhaia/mr6610-assignment1/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.scorecard.dev/projects/github.com/MariamRukhaia/mr6610-assignment1/badge)](https://scorecard.dev/viewer/?uri=github.com/MariamRukhaia/mr6610-assignment1)
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/17803/badge)](https://www.bestpractices.dev/projects/17803)
+
+
 **A Python-based command-line tool for verifying software supply chain integrity using Sigstore's Rekor transparency log.**
 
  **CS-GY 9223: Software Supply Chain Security** 
