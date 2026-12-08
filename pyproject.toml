@@ -1,6 +1,6 @@
 [project]
 name = "python-rekor-monitor-mr6610"
-version = "0.1.0"
+version = "0.1.1"
 description = "A Rekor transparency log monitor that verifies inclusion and consistency proofs"
 authors = [
     {name = "Mariam Rukhaia",email = "mr6610@nyu.edu"}
